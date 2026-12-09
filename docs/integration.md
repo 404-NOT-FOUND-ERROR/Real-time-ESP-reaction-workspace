@@ -1,0 +1,36 @@
+# Runtime and integration
+
+```mermaid
+flowchart LR
+    Touch["Touch samples"] --> Gaze["Live gaze"]
+    DOA["Dual-mic direction"] --> Gaze
+    Gaze --> Player["DFM1 face player"]
+    Art["360 px expression pack"] --> Player
+    Event["Expression event"] --> Player
+    Player --> Raster["RGB565 composition"]
+    Raster --> LCD["ST77916 changed regions"]
+```
+
+The [portable C++ motion module](../firmware/studio_live_gaze.h) handles touch, direction filtering and damped gaze. The [DFM1 compositor](../firmware/studio_layered_face.inc) blends the eye layers and background, snapshots a pose on interruption and calculates changed regions. The [browser demo](../demo/) uses the same r8 resource and a Canvas player.
+
+## DeskBot adapter
+
+The existing LVGL read callback samples touch. A drag of at least 30 px from inside the face suppresses tap-to-talk. Edge-origin gestures navigate. Releasing contact, losing contact or leaving the page releases the gaze target.
+
+The existing direction monitor supplies an angle during detected speech. Three recent same-side readings outside 90° ±14° can trigger a glance. The latest valid sample expires after 500 ms. Touch takes priority and has a 220 ms release window.
+
+The face task applies gaze during idle and the listening body phase. The r8 pack uses a 360 ms transition from the current pose and color to the new opening pose. The adapter targets a 40 ms composition cadence, uses paired RGB565 buffers in PSRAM and submits changed regions through Emote/GFX.
+
+In the DeskBot candidate checkout, the adapter entry points sit under `firmware/body/main/boards/esp_vocat`. They include `ui_bridge.cc`, `audio_analysis.cc`, `studio_role_player.cc` and `studio_face_raster.inc`.
+
+## Host regression
+
+```sh
+c++ -std=c++17 -O2 -DDESKBOT_FACE_RASTER=1 -Ifirmware tests/layered_face_test.cc -o layered-face-test
+./layered-face-test demo/assets/face-motion.dfm gaze-suite
+./layered-face-test demo/assets/face-motion.dfm background-suite
+```
+
+For Zig on Windows, the equivalent build uses `zig c++` with `-Wl,--stack,4194304`. The `damage-suite` and `suite` arguments cover partial updates and all semantic entry points.
+
+The next study will compare how eye shape, motion and color carry through two consecutive interruptions.
