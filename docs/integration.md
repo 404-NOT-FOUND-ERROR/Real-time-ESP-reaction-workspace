@@ -26,7 +26,7 @@ In the DeskBot candidate checkout, the adapter entry points sit under `firmware/
 ## Host regression
 
 ```sh
-c++ -std=c++17 -O2 -DDESKBOT_FACE_RASTER=1 -Ifirmware tests/layered_face_test.cc -o layered-face-test
+c++ -std=c++17 -O2 -UNDEBUG -DDESKBOT_FACE_RASTER=1 -Ifirmware tests/layered_face_test.cc -o layered-face-test
 ./layered-face-test demo/assets/face-motion.dfm gaze-suite
 ./layered-face-test demo/assets/face-motion.dfm background-suite
 ```

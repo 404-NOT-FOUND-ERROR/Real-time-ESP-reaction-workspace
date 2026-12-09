@@ -1,3 +1,6 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include "studio_layered_face.inc"
 #include <array>
 #include <cassert>
