@@ -10,13 +10,35 @@
 
 ## 体验圆屏预览
 
-在仓库根目录运行 `python -m http.server 8000`，打开[互动预览](http://localhost:8000/demo/?lang=zh-CN)。在脸上拖动后松手，再快速依次点「开心」「惊讶」「思考」，观察上一段被打断时画面如何接续。点「聆听」可再试一次追视。
+在仓库根目录运行 `python -m http.server 8000`，打开[互动预览](http://localhost:8000/demo/?lang=zh-CN)。点「播放对照」，在两块圆屏上看同一组 r8 表演。开心途中切到惊讶，惊讶转场中切到思考。待机和聆听时都可以在任一屏幕拖动试追视。
+
+打开[全实时绘制对照](http://localhost:8000/demo/?lang=zh-CN&mode=procedural)，用同一组操作比较 r8 与程序绘制的五种表情。
+
+## 对比表情的演进
+
+双语工作台将 **11 个主要版本** 放到同一条时间线上，从官方 EAF、第一套美术到 Mosaico Square Pop 和 DeskBot 实时几何。支持 **2–4 版本同屏**、**32 个语义名称**，以及进入、表演、收尾分段。每一代读取当时的素材和映射。
+
+![表情演进工作台，比较官方 EAF 与程序绘制](docs/media/history-overview.png)
+
+```sh
+git clone --recurse-submodules https://github.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace.git
+cd Real-time-ESP-reaction-workspace
+python scripts/serve.py
+```
+
+打开[中文工作台](http://127.0.0.1:8769/history/?lang=zh-CN)，右上角可切换语言。选中面板，从左侧换版本，再选表情。支持暂停、拖动时间轴、每次前后移动 40 ms、倍速，以及设备画幅或完整方形。每块面板可独立设置镜像。
+
+![微动作、Mosaico Square Pop、DeskBot DFM1 和程序绘制的四路对照](docs/media/history-comparison.png)
+
+「同步时间」保留各版原速，「同步进度」对齐完整时长。「快切」在动作途中依次派发开心、惊讶、思考、待机。当前运行时和程序绘制版可在待机、聆听中拖动追视。
+
+程序绘制版目前包含待机、聆听、开心、惊讶、思考。工作台已检查 275 个可用版本/语义组合。GIF 逐帧预览使用当前 Chrome 或 Edge。历史素材库以固定版本的 Git 子模块关联，已有检出运行 `git submodule update --init library` 即可补齐。[来源与播放规则](docs/history.md)
 
 | 输入 | 屏幕反应 |
 | --- | --- |
 | 触摸 | 待机与聆听时，瞳孔先跟，眼睑稍后跟上，松手时轻回弹。 |
 | 双麦 | 聆听时可根据稳定的左右声源侧看，有触摸时优先跟手。 |
-| 表情事件 | DFM1 播放器从当下的眼部图层和底色过渡到目标姿态。单次表演结束后回到待机。 |
+| 表情事件 | DFM1 播放器从当下的眼部图层和底色过渡到目标姿态，同时接续眼部运动。单次表演结束后回到待机。 |
 
 [运行与接入](docs/integration.md) · [实机验证](docs/validation.md)
 

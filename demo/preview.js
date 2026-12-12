@@ -1,90 +1,53 @@
 'use strict';
 
-const side = 360;
 const intervalMs = 40;
 
-class LiveFace extends DeskBotLayeredFace {
-  constructor(bytes) {
-    super(bytes);
-    this.displayedPose = this.pose;
-    this.weight = 1;
-  }
-
-  selectExpression(name) {
-    this.freezePose = this.displayedPose;
-    this.request(name);
-    this.freezePose = null;
-    this.weight = 0;
-  }
-
-  freeze() {
-    const authoredPose = this.pose;
-    try {
-      if (this.freezePose) this.pose = this.freezePose;
-      super.freeze();
-    } finally {
-      this.pose = authoredPose;
-    }
-  }
-
-  renderMotion(gaze, enabled, elapsed) {
-    const transitioning = this.phase === 'entry' || this.phase === 'exit';
-    this.weight = transitioning ? 0 : Math.min(1, this.weight + elapsed / 180);
-    const acceptsGaze = this.phase === 'idle' || this.phase === 'body' && this.current === 'listening';
-    const weight = enabled && acceptsGaze ? this.weight : 0;
-    const shiftX = gaze.x.position * 19 * weight;
-    const shiftY = gaze.y.position * 12 * weight;
-    const height = 1 - gaze.lid * 0.10 * weight;
-    const authoredPose = this.pose;
-    if (shiftX || shiftY || height !== 1) {
-      this.pose = {
-        ...authoredPose,
-        eyes: authoredPose.eyes.map((layer, index) => {
-          if (!layer.r) return layer;
-          const white = authoredPose.eyes[index - index % 2].r;
-          if (!white) return layer;
-          const [left, top, right, bottom] = layer.r;
-          const centerY = (white[1] + white[3]) / 2;
-          const dx = index % 2 ? shiftX : 0;
-          const dy = index % 2 ? shiftY : 0;
-          return {
-            ...layer,
-            r: [left + dx, centerY + (top - centerY) * height + dy,
-              right + dx, centerY + (bottom - centerY) * height + dy],
-          };
-        }),
-      };
-    }
-    try {
-      const frame = this.frame();
-      this.displayedPose = this.pose;
-      return frame;
-    } finally {
-      this.pose = authoredPose;
-    }
-  }
-}
-
-const chinese = new URLSearchParams(location.search).get('lang') === 'zh-CN';
+const params = new URLSearchParams(location.search);
+const chinese = params.get('lang') === 'zh-CN';
+const procedural = params.get('mode') === 'procedural';
 const copy = chinese ? {
-  title: '实时表情', guide: '在脸上拖动后松手，再试试中途切换表情。', gaze: '实时视线',
+  title: 'DeskBot 表情转场', guide: '播放对照，观察开心途中切到惊讶，再切到思考。在任一圆屏上拖动可试追视。', gaze: '实时视线',
+  baseline: '原转场', retarget: '接续眼部运动', replay: '播放对照',
+  proceduralTitle: 'DeskBot 全实时表情', proceduralLabel: '程序绘制', layeredLabel: 'r8 分层表情',
+  proceduralGuide: '完整播放看每个表情的起势和收尾。快切对照看中途接续。待机和聆听时可拖动试追视。',
+  replayFull: '完整播放', replayCut: '快切对照',
+  tryProcedural: '试全实时绘制', tryRetarget: '看转场对照',
   names: { idle: '待机', listening: '聆听', happy: '开心', surprised: '惊讶', thinking: '思考' },
   loading: '正在加载', error: '表情资源加载失败。请从本地 HTTP 服务打开预览。',
   switching: '切换中', following: '跟随触点', release: '松手回中',
 } : {
-  title: 'Real-time reactions', guide: 'Drag and release to try the gaze. Switch expressions mid-motion.', gaze: 'Live gaze',
+  title: 'DeskBot expression transitions', guide: 'Run the comparison to cut from joy to surprise to thinking. Drag either face to try gaze tracking.', gaze: 'Live gaze',
+  baseline: 'Original transition', retarget: 'Retarget with motion', replay: 'Run comparison',
+  proceduralTitle: 'DeskBot procedural expressions', proceduralLabel: 'Procedural rendering', layeredLabel: 'Layered r8',
+  proceduralGuide: 'Play each expression in full, or compare mid-motion cuts. Drag either face in idle or listening to try gaze tracking.',
+  replayFull: 'Play full expressions', replayCut: 'Compare quick cuts',
+  tryProcedural: 'Try procedural rendering', tryRetarget: 'Compare transitions',
   names: { idle: 'Idle', listening: 'Listen', happy: 'Joy', surprised: 'Surprise', thinking: 'Thinking' },
   loading: 'Loading', error: 'The expression pack could not load. Open this preview through the local HTTP server.',
   switching: 'Transitioning', following: 'Following touch', release: 'Returning to center',
 };
 
 document.documentElement.lang = chinese ? 'zh-CN' : 'en';
-document.title = 'DeskBot · ' + copy.title;
-document.querySelector('#title').textContent = copy.title;
-document.querySelector('#instructions').textContent = copy.guide;
+const title = procedural ? copy.proceduralTitle : copy.title;
+document.title = title;
+document.querySelector('#title').textContent = title;
+document.querySelector('#instructions').textContent = procedural ? copy.proceduralGuide : copy.guide;
 document.querySelector('#live-label').textContent = copy.gaze;
 const indicator = document.querySelector('#status');
 const toggle = document.querySelector('#live');
+const sequenceButton = document.querySelector('#replay-sequence');
+sequenceButton.textContent = procedural ? copy.replayCut : copy.replay;
+sequenceButton.disabled = true;
+const fullButton = document.querySelector('#replay-full');
+fullButton.textContent = copy.replayFull;
+fullButton.hidden = !procedural;
+document.querySelector('#baseline-label').textContent = procedural ? copy.layeredLabel : copy.baseline;
+document.querySelector('#retarget-label').textContent = procedural ? copy.proceduralLabel : copy.retarget;
+const modeLink = document.querySelector('#comparison-mode');
+if (procedural) params.delete('mode');
+else params.set('mode', 'procedural');
+modeLink.href = '?' + params.toString();
+modeLink.textContent = procedural ? copy.tryRetarget : copy.tryProcedural;
 const buttons = [...document.querySelectorAll('[data-expression]')];
 indicator.textContent = copy.loading;
 for (const button of buttons) {
@@ -95,20 +58,30 @@ for (const button of buttons) {
 async function start() {
   const response = await fetch('./assets/face-motion.dfm');
   if (!response.ok) throw Error('DFM1 HTTP ' + response.status);
-  const face = new LiveFace(new Uint8Array(await response.arrayBuffer()));
-  const canvas = document.querySelector('#face');
-  const context = canvas.getContext('2d');
-  const gaze = new DeskBotGaze();
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const createPlayers = () => procedural
+    ? [new DeskBotLayeredFace(bytes), new DeskBotProceduralFace()]
+    : [new DeskBotLayeredFace(bytes, false), new DeskBotLayeredFace(bytes)];
+  let faces = createPlayers();
+  const canvases = ['#baseline', '#face'].map(id => document.querySelector(id));
+  const contexts = canvases.map(canvas => canvas.getContext('2d'));
+  const quickCuts = [
+    {name: 'happy', at: 0}, {name: 'surprised', at: 760},
+    {name: 'thinking', at: 920}, {name: 'idle', at: 1880},
+  ];
+  const fullExpressions = [
+    {name: 'listening', at: 1500}, {name: 'happy', at: 3050},
+    {name: 'surprised', at: 5940}, {name: 'thinking', at: 8380}, {name: 'idle', at: 11650},
+  ];
+  let sequence = quickCuts;
+  let sequenceIndex = sequence.length, sequenceTime = 0;
+  let gaze = new DeskBotGaze();
   let pointer = null;
   let lastFrame = null;
   let nextFrame = null;
 
-  function acceptsGaze() {
-    return face.phase === 'idle' || face.phase === 'body' && face.current === 'listening';
-  }
-
   function updatePoint(event) {
-    const bounds = canvas.getBoundingClientRect();
+    const bounds = event.currentTarget.getBoundingClientRect();
     gaze.point(2 * (event.clientX - bounds.left) / bounds.width - 1,
       2 * (event.clientY - bounds.top) / bounds.height - 1);
   }
@@ -118,19 +91,21 @@ async function start() {
     gaze.release();
   }
 
-  canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || pointer !== null || !toggle.checked) return;
-    pointer = event.pointerId;
-    canvas.setPointerCapture(pointer);
-    updatePoint(event);
-  });
-  canvas.addEventListener('pointermove', event => {
-    if (event.pointerId === pointer) updatePoint(event);
-  });
-  for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    canvas.addEventListener(eventName, event => {
-      if (event.pointerId === pointer) release();
+  for (const canvas of canvases) {
+    canvas.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || pointer !== null || !toggle.checked) return;
+      pointer = event.pointerId;
+      canvas.setPointerCapture(pointer);
+      updatePoint(event);
     });
+    canvas.addEventListener('pointermove', event => {
+      if (event.pointerId === pointer) updatePoint(event);
+    });
+    for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(eventName, event => {
+        if (event.pointerId === pointer) release();
+      });
+    }
   }
   window.addEventListener('blur', release);
   document.addEventListener('visibilitychange', () => {
@@ -144,9 +119,49 @@ async function start() {
     if (!toggle.checked) release();
   });
 
+  function select(name) {
+    for (const player of faces) player.request(name);
+  }
+
+  function play(cues) {
+    release();
+    faces = createPlayers();
+    gaze = new DeskBotGaze();
+    sequence = cues;
+    sequenceTime = 0;
+    sequenceIndex = 0;
+    lastFrame = nextFrame = null;
+  }
+  sequenceButton.disabled = false;
+  sequenceButton.addEventListener('click', () => play(quickCuts));
+  if (procedural) {
+    fullButton.disabled = false;
+    fullButton.addEventListener('click', () => play(fullExpressions));
+  }
+
   for (const button of buttons) {
     button.disabled = false;
-    button.addEventListener('click', () => face.selectExpression(button.dataset.expression));
+    button.addEventListener('click', () => {
+      sequenceIndex = sequence.length;
+      select(button.dataset.expression);
+      lastFrame = nextFrame = null;
+    });
+  }
+
+  function advancePlayers(elapsed) {
+    for (const player of faces) player.advance(elapsed);
+  }
+
+  function advanceSequence(elapsed) {
+    const end = sequenceTime + elapsed;
+    while (sequenceIndex < sequence.length && sequence[sequenceIndex].at <= end) {
+      const cue = sequence[sequenceIndex++];
+      advancePlayers(cue.at - sequenceTime);
+      select(cue.name);
+      sequenceTime = cue.at;
+    }
+    advancePlayers(end - sequenceTime);
+    sequenceTime = end;
   }
 
   function paint(now) {
@@ -157,13 +172,20 @@ async function start() {
       lastFrame = now;
       const elapsedMs = Math.min(elapsed, 100);
       gaze.advance(elapsedMs / 1000);
-      face.advance(elapsedMs);
-      context.drawImage(face.renderMotion(gaze, toggle.checked, elapsedMs), 0, 0);
+      if (sequenceIndex < sequence.length) advanceSequence(elapsedMs);
+      else advancePlayers(elapsedMs);
+      const offset = toggle.checked ? {x: gaze.x.position * 19, y: gaze.y.position * 12, lid: gaze.lid * .10}
+        : {x: 0, y: 0, lid: 0};
+      for (let index = 0; index < faces.length; ++index) {
+        faces[index].setGaze(offset);
+        contexts[index].drawImage(faces[index].frame(), 0, 0);
+      }
 
+      const face = faces[1];
       const semantic = face.phase === 'exit' ? 'idle' : face.current;
       const state = face.phase === 'entry' || face.phase === 'exit' ? copy.switching
-        : acceptsGaze() && toggle.checked && gaze.held ? copy.following
-        : acceptsGaze() && toggle.checked && (gaze.x.velocity || gaze.y.velocity) ? copy.release
+        : face.acceptsGaze() && toggle.checked && gaze.held ? copy.following
+        : face.acceptsGaze() && toggle.checked && (gaze.x.velocity || gaze.y.velocity) ? copy.release
         : copy.names[semantic];
       if (indicator.textContent !== state) indicator.textContent = state;
       for (const button of buttons) {

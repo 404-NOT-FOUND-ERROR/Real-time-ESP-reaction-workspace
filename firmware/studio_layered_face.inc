@@ -150,6 +150,8 @@ bool Player::Init(const Pack& pack,uint8_t* workspace,size_t bytes) {
     gaze_ = {};
     listening_ = pack.Find("listening");
 #endif
+    sample_ms_=0;
+    for(auto& velocity:eye_velocity_) velocity={};
     phase_=Phase::Idle; clock_=body_cycles_=0; BodyPose(0); return true;
 }
 void Player::Compile() {
@@ -165,8 +167,8 @@ void Player::Compile() {
         plan.sprite=plan.source.bank==255?pack_->GetSprite(plan.source.sprite):Sprite{
             uint16_t(std::lround(plan.source.rect.r-plan.source.rect.x)),
             uint16_t(std::lround(plan.source.rect.b-plan.source.rect.y)),uint8_t(slot<8?1:4),0,0,0};
-        plan.first=std::max(0,int(std::ceil(plan.rect.x-.5f)));
-        plan.end=std::min(kSide,int(std::ceil(plan.rect.r-.5f)));
+        plan.first=std::clamp(int(std::ceil(plan.rect.x-.5f)),0,kSide);
+        plan.end=std::clamp(int(std::ceil(plan.rect.r-.5f)),0,kSide);
         for(int x=plan.first;x<plan.end;++x) {
             float u=(x+.5f-plan.rect.x)/(plan.rect.r-plan.rect.x);
             float fx=Clamp(u)*plan.sprite.w-.5f;
@@ -335,13 +337,19 @@ void Player::Freeze() {
     for(unsigned l=0;l<5;++l) {
         Rect r{}; bool present=false;
         if(l<4) { r=pose_.eyes[l].rect; present=pose_.eyes[l].a.Present() || pose_.eyes[l].b.Present(); }
-        else for(const auto& s:pose_.accent) if(s.Present()) {
+        else for(unsigned i=0;i<2;++i) {
+            const auto& s=pose_.accent[i];
+            if(!s.Present() || (i==0 ? pose_.accent_u>=1 : pose_.accent_u<=0)) continue;
             if(!present) r=s.rect;
             else r={std::min(r.x,s.rect.x),std::min(r.y,s.rect.y),std::max(r.r,s.rect.r),std::max(r.b,s.rect.b)};
             present=true;
         }
         if(!present) { frozen_[l]={}; continue; }
-        r={std::floor(r.x),std::floor(r.y),std::ceil(r.r),std::ceil(r.b)};
+        // Capture screen pixels 1:1. The rounded box stores their exact
+        // values, and clipping keeps each snapshot within its 360px stride.
+        r={std::max(0.f,std::floor(r.x)),std::max(0.f,std::floor(r.y)),
+           std::min(float(kSide),std::ceil(r.r)),std::min(float(kSide),std::ceil(r.b))};
+        if(r.r<=r.x || r.b<=r.y) { frozen_[l]={}; continue; }
         frozen_[l]={r,65535,0,bank_};
         auto* target=snapshots_+(size_t(bank_)*8+(l==4?4:l))*kSide*kSide;
         for(int y=0;y<int(r.b-r.y);++y) {
@@ -380,7 +388,31 @@ void Player::Freeze() {
     }
     std::memcpy(from_color_,pose_.color,3);
 }
+void Player::DiscardMotionSample() {
+    sample_ms_=0;
+    if(!clock_) for(auto& velocity:eye_velocity_) velocity={};
+}
 void Player::Begin(unsigned target,Phase phase) {
+    // Requests at the same timestamp share the same visible pose and slope.
+    if(sample_ms_ || clock_ || (phase_!=Phase::Entry && phase_!=Phase::Exit)) {
+        for(unsigned layer=0;layer<4;++layer) {
+            auto& velocity=eye_velocity_[layer];
+            velocity={};
+            const auto& before=previous_eyes_[layer];
+            const auto& now=pose_.eyes[layer].rect;
+            if(!sample_ms_ || before.r<=before.x || before.b<=before.y ||
+               now.r<=now.x || now.b<=now.y) continue;
+            const float left=(now.x-before.x)/sample_ms_;
+            const float right=(now.r-before.r)/sample_ms_;
+            const float top=(now.y-before.y)/sample_ms_;
+            const float bottom=(now.b-before.b)/sample_ms_;
+            velocity={std::clamp((left+right)*.5f,-.24f,.24f),
+                      std::clamp((top+bottom)*.5f,-.24f,.24f),
+                      std::clamp((right-left)*.5f,-.12f,.12f),
+                      std::clamp((bottom-top)*.5f,-.12f,.12f)};
+        }
+    }
+    sample_ms_=0;
     Freeze(); current_=target; wanted_=target; clock_=0; phase_=phase; TransitionPose(0);
 }
 bool Player::Request(const char* semantic,bool replay) {
@@ -450,10 +482,25 @@ void Player::SetGaze(GazeOffset gaze) {
 void Player::TransitionPose(float progress) {
     compiled_=false;
     auto c=pack_->GetClip(current_);
+    // Start with the incoming motion. The added displacement and its
+    // derivative both reach zero at the authored opening pose.
+    const float remaining=1.f-progress;
+    const float carry=pack_->TransitionMs()*progress*remaining*remaining*remaining;
     for(unsigned l=0;l<4;++l) {
         unsigned eye=l/2; bool pupil=l%2;
         float u=Ease((progress-(pupil?eye*35/360.f:.12f+eye*25/360.f))/(pupil?.75f:.8f));
-        pose_.eyes[l]=Between(frozen_[l],OrientedRef(c,c.first,l),u);
+        const auto target=OrientedRef(c,c.first,l);
+        auto& blend=pose_.eyes[l];
+        blend=Between(frozen_[l],target,u);
+        if(!carry || !frozen_[l].Present() || !target.Present()) continue;
+        const auto& v=eye_velocity_[l];
+        if(!v.x && !v.y && !v.half_width && !v.half_height) continue;
+        auto& r=blend.rect;
+        const float half_width=std::clamp((r.r-r.x)*.5f+v.half_width*carry,.5f,kSide*.5f);
+        const float half_height=std::clamp((r.b-r.y)*.5f+v.half_height*carry,.5f,kSide*.5f);
+        const float x=(r.x+r.r)*.5f+v.x*carry;
+        const float y=(r.y+r.b)*.5f+v.y*carry;
+        r={x-half_width,y-half_height,x+half_width,y+half_height};
     }
     pose_.accent[0]=frozen_[4];pose_.accent[1]=OrientedRef(c,c.first,4);
     pose_.accent_u=Ease((progress-.12f)/.8f);
@@ -471,16 +518,19 @@ void Player::Evaluate() {
     }
 }
 void Player::Advance(uint32_t elapsed) {
-    if(!pack_) return;
-    // Clamp only the caller's pathological elapsed range, never the authored
-    // body. Paused wall time is excluded by the display adapter.
+    if(!pack_ || !elapsed) return;
+    // Track consecutive poses only within the same phase. In the live path
+    // SetGaze follows Advance, so the next request also sees the gaze motion.
     elapsed=std::min<uint32_t>(elapsed,60000u);
+    sample_ms_=elapsed<=kMaxMotionSampleMs?elapsed:0;
+    for(unsigned l=0;l<4;++l) previous_eyes_[l]=pose_.eyes[l].rect;
     while(elapsed) {
         auto c=pack_->GetClip(current_);
         unsigned duration=(phase_==Phase::Entry || phase_==Phase::Exit)?pack_->TransitionMs():c.body*40;
         unsigned step=std::min(elapsed,duration-clock_); clock_+=step;elapsed-=step;Evaluate();
         if(clock_!=duration) break;
         clock_=0;
+        DiscardMotionSample();
         if(phase_==Phase::Entry) {phase_=Phase::Body;BodyPose(0);}
         else if(phase_==Phase::Exit) {phase_=Phase::Idle;current_=idle_;BodyPose(0);}
         else { ++body_cycles_;

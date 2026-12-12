@@ -50,6 +50,8 @@ public:
     bool Request(const char* semantic,bool replay=false);
     void Cancel();
     void Advance(uint32_t elapsed_ms);
+    static constexpr uint32_t kMaxMotionSampleMs = 120;
+    void DiscardMotionSample();
     bool Draw(int x,int y,int width,int height,uint16_t* out,int stride,bool swap=false);
     // Up to three local rectangles cover every changed pixel, including the
     // previous positions. A changed background requires one full-screen area.
@@ -92,6 +94,12 @@ private:
     uint8_t* snapshots_=nullptr;
     Source frozen_[5]{};
     Pose pose_{};
+    struct EyeMotion {
+        float x=0,y=0,half_width=0,half_height=0;
+    };
+    Rect previous_eyes_[4]{};
+    EyeMotion eye_velocity_[4]{};
+    uint32_t sample_ms_=0;
 #if DESKBOT_FACE_RASTER
     GazeOffset gaze_{};
     int listening_ = -1;

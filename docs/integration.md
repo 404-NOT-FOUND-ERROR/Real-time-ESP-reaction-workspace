@@ -19,7 +19,7 @@ The existing LVGL read callback samples touch. A drag of at least 30 px from ins
 
 The existing direction monitor supplies an angle during detected speech. Three recent same-side readings outside 90° ±14° can trigger a glance. The latest valid sample expires after 500 ms. Touch takes priority and has a 220 ms release window.
 
-The face task applies gaze during idle and the listening body phase. The r8 pack uses a 360 ms transition from the current pose and color to the new opening pose. The adapter targets a 40 ms composition cadence, uses paired RGB565 buffers in PSRAM and submits changed regions through Emote/GFX.
+The face task applies gaze during idle and the listening body phase. The r8 pack uses a 360 ms transition from the current pose and color to the new opening pose. A recent pair of poses supplies bounded center and size velocities for the eye layers. The displacement decays to zero at the opening pose. The face task presents any frame already in flight before applying the latest cue. The adapter targets a 40 ms composition cadence, uses paired RGB565 buffers in PSRAM and submits changed regions through Emote/GFX.
 
 In the DeskBot candidate checkout, the adapter entry points sit under `firmware/body/main/boards/esp_vocat`. They include `ui_bridge.cc`, `audio_analysis.cc`, `studio_role_player.cc` and `studio_face_raster.inc`.
 
@@ -29,8 +29,9 @@ In the DeskBot candidate checkout, the adapter entry points sit under `firmware/
 c++ -std=c++17 -O2 -UNDEBUG -DDESKBOT_FACE_RASTER=1 -Ifirmware tests/layered_face_test.cc -o layered-face-test
 ./layered-face-test demo/assets/face-motion.dfm gaze-suite
 ./layered-face-test demo/assets/face-motion.dfm background-suite
+./layered-face-test demo/assets/face-motion.dfm retarget-suite
 ```
 
 For Zig on Windows, the equivalent build uses `zig c++` with `-Wl,--stack,4194304`. The `damage-suite` and `suite` arguments cover partial updates and all semantic entry points.
 
-The next study will compare how eye shape, motion and color carry through two consecutive interruptions.
+The side-by-side preview starts joy, switches to surprise during its body, then switches to thinking during the previous transition. Both views play the same pack at the same times.

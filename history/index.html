@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>表情进化工作台 · Face Evolution</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="history.css">
+  <script defer src="/library/docs/product/expression-workbench-data.js"></script>
+  <script defer src="/library/docs/product/expression-complete-data.js"></script>
+  <script defer src="/library/docs/product/expression-optimized-data.js"></script>
+  <script defer src="/library/docs/product/expression-optimized-player.js"></script>
+  <script defer src="/library/docs/product/expression-contour-data.js"></script>
+  <script defer src="/library/docs/product/expression-contour-player.js"></script>
+  <script defer src="/library/docs/product/expression-square-data.js"></script>
+  <script defer src="/library/docs/product/expression-square-player.js"></script>
+  <script defer src="/library/docs/product/expression-workbench-player.js"></script>
+  <script defer src="../demo/dfm-player.js"></script>
+  <script defer src="snapshots/dfm-published.js"></script>
+  <script defer src="../demo/procedural-face.js"></script>
+  <script defer src="../demo/motion.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="players.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="?lang=zh-CN"><span class="brand-eyes" aria-hidden="true"><i></i><i></i></span><span>FACE / EVOLUTION</span></a>
+    <div class="header-actions"><a id="runtime-link" href="../demo/?mode=procedural" data-text="runtime"></a><button id="language" type="button">EN</button></div>
+  </header>
+  <div class="workspace">
+    <aside class="archive" aria-labelledby="archive-title">
+      <div class="archive-head"><h2 id="archive-title" data-text="archive"></h2><span id="edition-count"></span></div>
+      <nav id="editions" class="editions"></nav>
+      <a id="node-link" class="node-link" href="/library/docs/product/expression-workbench.html" target="_blank" data-text="nodes"></a>
+    </aside>
+    <main>
+      <section class="intro">
+        <div><p class="eyebrow" data-text="eyebrow"></p><h1 data-text="title"></h1><p class="intro-copy" data-text="intro"></p></div>
+        <div class="display-options"><label><span data-text="views"></span><select id="view-count"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><label><span data-text="viewport"></span><select id="viewport"><option value="device" data-text="device"></option><option value="square" data-text="fullCanvas"></option></select></label></div>
+      </section>
+      <section class="expression-toolbar" aria-label="Expression selection">
+        <div id="favorites" class="favorites"></div>
+        <label class="repertoire"><select id="semantic" aria-label="Expression"></select></label>
+      </section>
+      <div id="load-status" role="status" aria-live="polite"></div>
+      <section id="comparison" class="comparison" aria-label="Version comparison"></section>
+      <section class="transport" aria-label="Playback">
+        <div class="transport-buttons"><button id="play" class="play" type="button"></button><button id="restart" type="button" title="Replay">↺</button><button id="previous-frame" type="button" title="Previous frame">‹</button><button id="next-frame" type="button" title="Next frame">›</button></div>
+        <div class="seek"><input id="time" type="range" min="0" max="10000" step="1" value="0"><div><output id="clock">0.00 s</output><span id="duration"></span></div></div>
+        <label><select id="speed" aria-label="Speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label>
+        <label><select id="playback"><option value="complete" data-text="complete"></option><option value="loop" data-text="loop"></option></select></label>
+        <label><select id="alignment"><option value="time" data-text="sameTime"></option><option value="progress" data-text="sameProgress"></option></select></label>
+      </section>
+      <section class="live-actions"><div><span class="live-dot"></span><span id="live-hint" data-text="liveHint"></span></div><button id="quick-cuts" type="button" data-text="quickCuts"></button></section>
+      <section class="collection" aria-labelledby="collection-title"><div class="collection-heading"><h2 id="collection-title" data-text="collection"></h2><span id="semantic-count"></span></div><div id="expression-grid" class="expression-grid"></div></section>
+      <footer><span data-text="provenance"></span><a href="../docs/history.md" target="_blank" data-text="sources"></a></footer>
+    </main>
+  </div>
+</body>
+</html>

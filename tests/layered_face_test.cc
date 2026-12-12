@@ -127,6 +127,99 @@ int main(int argc,char** argv) {
         return 0;
     }
 #endif
+    if (argc > 2 && std::string(argv[2]) == "retarget-suite") {
+        std::vector<uint8_t> control_workspace(kSnapshotBytes);
+        Player control;
+        const auto duration = pack.TransitionMs();
+        unsigned redraws = 0;
+        auto verify_redraw = [&](const Pose& previous, std::vector<uint16_t> pixels) {
+            Region regions[3];
+            const auto count = player.Damage(previous, regions);
+            for (unsigned i = 0; i < count; ++i) {
+                const auto& r = regions[i];
+                assert(player.Draw(r.x, r.y, r.w, r.h, pixels.data() + r.y * kSide + r.x, kSide));
+            }
+            assert(pixels == Frame(player));
+            ++redraws;
+        };
+        auto step = [&](unsigned ms) {
+            const auto previous = player.CurrentPose();
+            auto pixels = Frame(player);
+            player.Advance(ms);
+            verify_redraw(previous, std::move(pixels));
+        };
+        auto change = [&](const char* name) {
+            const auto before = Frame(player);
+            assert(player.Request(name, true));
+            assert(Frame(player) == before);
+        };
+        auto center = [](const Rect& r) { return (r.x + r.r) * .5f; };
+        for (unsigned interval : {40u, 65u, 95u, 120u}) {
+            assert(player.Init(pack, workspace.data(), workspace.size()));
+            assert(control.Init(pack, control_workspace.data(), control_workspace.size()));
+            change("happy");
+            player.Advance(duration);
+            player.Advance(400 - interval);
+            const auto earlier = player.CurrentPose();
+            player.Advance(interval);
+            const auto moving = player.CurrentPose();
+            assert(player.GetPhase() == Phase::Body);
+            change("surprised");
+            const auto handed_off = player.CurrentPose();
+            step(20); // The left white layer is still in its entry delay.
+            const float incoming = center(moving.eyes[0].rect) - center(earlier.eyes[0].rect);
+            const float outgoing = center(player.CurrentPose().eyes[0].rect) - center(handed_off.eyes[0].rect);
+            assert(std::abs(incoming) > .01f);
+            const float decay = 1.f - 20.f / duration;
+            const float expected = std::clamp(incoming / interval, -.24f, .24f) * 20 * decay * decay * decay;
+            assert(std::abs(outgoing - expected) < .001f);
+            step(interval);
+            assert(player.GetPhase() == Phase::Entry);
+            change("thinking");
+            change("winking");
+            change("thinking");
+            for (unsigned elapsed = 0; elapsed < duration;) {
+                const auto advance = std::min(interval, duration - elapsed);
+                elapsed += advance;
+                step(advance);
+            }
+            assert(player.GetPhase() == Phase::Body);
+            assert(control.Request("thinking", true));
+            control.Advance(duration);
+            assert(Frame(player) == Frame(control));
+            step(interval);
+            const auto before_cancel = Frame(player);
+            player.Cancel();
+            assert(Frame(player) == before_cancel);
+            step(duration);
+            assert(player.GetPhase() == Phase::Idle);
+        }
+        // A delayed scheduler sample must not invent a drift.
+        assert(player.Init(pack, workspace.data(), workspace.size()));
+        change("happy");
+        player.Advance(duration);
+        player.Advance(400);
+        change("surprised");
+        const auto stable = player.CurrentPose();
+        step(20);
+        assert(center(player.CurrentPose().eyes[0].rect) == center(stable.eyes[0].rect));
+#if DESKBOT_FACE_RASTER
+        // A gaze layer may straddle either edge. The bounded freeze copies
+        // only visible pixels and still provides a seamless entry.
+        for (float offset : {-186.f, 186.f, 720.f}) {
+            assert(player.Init(pack, workspace.data(), workspace.size()));
+            player.Advance(40);
+            player.SetGaze({offset, -.25f, .087f});
+            change("listening");
+            step(65);
+            const auto before_cancel = Frame(player);
+            player.Cancel();
+            assert(Frame(player) == before_cancel);
+        }
+#endif
+        std::cout << "{\"retarget\":true,\"cadences\":4,\"validated_redraws\":" << redraws << "}\n";
+        return 0;
+    }
     if (argc > 2 && std::string(argv[2]) == "background-suite") {
         unsigned checked = 0;
         const std::array<unsigned, 4> sample_intervals{40, 75, 100, 120};

@@ -1,0 +1,3 @@
+[submodule "library"]
+	path = library
+	url = https://github.com/404-NOT-FOUND-ERROR/Face_Expression_Parametric_Workbench.git
