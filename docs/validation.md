@@ -23,7 +23,7 @@ N32R16 build build-u1i5bfyq passed with three existing alarm UI warnings. App si
 
 ## Procedural comparison
 
-Edge verified three pixel-identical interruption frames, automatic return to idle, gaze across a listening loop, drag and release, and navigation at 390 px. The Canvas player generates five expressions from shape, color and timing parameters. ESP32-S3 composition cost and physical display timing are pending.
+Edge verified three pixel-identical interruption frames, automatic return to idle, gaze across a listening loop, drag and release, and navigation at 390 px. The Canvas player generates five expressions from shape, color and timing parameters. The ESP32-S3 candidate handles 29 semantic entries and has completed its first installation and display-timing checks. Physical acceptance is in progress. [Device trial](procedural-device-trial.md)
 
 The revised performances use staggered blinks, asymmetric gaze, squash and rebound, and pupils that bend into smile arcs. The browser offers a full performance sequence and a quick-cut comparison. At 40, 65, 95 and 120 ms sampling intervals, four interruption positions yielded 64 pixel-identical first frames. At 10 ms sampling, the eye whites stayed separate throughout each standalone performance and return to idle.
 

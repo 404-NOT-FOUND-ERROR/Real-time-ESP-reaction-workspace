@@ -34,6 +34,8 @@ Open [the English workbench](http://127.0.0.1:8769/history/?lang=en). Switch lan
 
 The procedural edition currently includes idle, listening, joy, surprise and thinking. The archive checks all 275 available edition/semantic combinations. Use current Chrome or Edge for GIF frame decoding. The historical library is pinned as a Git submodule. For an existing clone, run `git submodule update --init library` before starting. [Sources and playback details](docs/history.md)
 
+The full procedural DeskBot candidate now handles 29 semantic entries and has passed installation and device UI checks. Physical motion and three audible conversation rounds are next. The first measured complete-update intervals average 81.25 ms during idle and 119.48 ms during transitions. [Device trial and performance](docs/procedural-device-trial.md)
+
 | Input | On-screen response |
 | --- | --- |
 | Touch | The pupils follow the contact in idle and listening. The eyelids lag slightly, and release adds a small rebound. |

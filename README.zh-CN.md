@@ -34,6 +34,8 @@ python scripts/serve.py
 
 程序绘制版目前包含待机、聆听、开心、惊讶、思考。工作台已检查 275 个可用版本/语义组合。GIF 逐帧预览使用当前 Chrome 或 Edge。历史素材库以固定版本的 Git 子模块关联，已有检出运行 `git submodule update --init library` 即可补齐。[来源与播放规则](docs/history.md)
 
+全实时 DeskBot 固件候选已接入 29 个语义，通过安装核对和圆屏检查，正在进行实屏与同版三轮有声问答验收。首轮完整送屏间隔平均为待机 81.25 ms、转场 119.48 ms。[实机测试与性能](docs/procedural-device-trial.md#简体中文)
+
 | 输入 | 屏幕反应 |
 | --- | --- |
 | 触摸 | 待机与聆听时，瞳孔先跟，眼睑稍后跟上，松手时轻回弹。 |
