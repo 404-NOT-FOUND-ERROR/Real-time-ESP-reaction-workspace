@@ -40,7 +40,8 @@ canvas:active { cursor: grabbing; }
 h1 { margin: 4px 0 12px; line-height: 1.08; font-size: clamp(2rem, 7vw, 3.4rem); letter-spacing: -.045em; }
 p { margin: 0 0 24px; color: #ded4e3; }
 .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-button, label {
+.controls [hidden] { display: none; }
+button, label, select {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -55,8 +56,8 @@ button, label {
 }
 input { accent-color: #cef290; }
 button[aria-pressed="true"] { background: #d9c1ff; border-color: #d9c1ff; color: #1d1428; }
-button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid #d9c1ff; outline-offset: 3px; }
-#comparison-mode { color: #d9c1ff; display: inline-flex; align-items: center; min-height: 44px; }
+button:focus-visible, label:focus-within, select:focus-visible, a:focus-visible { outline: 2px solid #d9c1ff; outline-offset: 3px; }
+.controls a { color: #d9c1ff; display: inline-flex; align-items: center; min-height: 44px; }
 output { display: block; margin-top: 14px; color: #c7f597; min-height: 1.55em; }
 @media (max-width: 640px) {
   main { gap: 20px; padding: 24px 0; }
@@ -79,7 +80,10 @@ output { display: block; margin-top: 14px; color: #c7f597; min-height: 1.55em; }
       <button type="button" data-expression="happy">Joy</button>
       <button type="button" data-expression="surprised">Surprise</button>
       <button type="button" data-expression="thinking">Thinking</button>
+      <select id="expression-picker" hidden></select>
       <a id="comparison-mode" href="?mode=procedural">Try procedural rendering</a>
+      <a id="history-link" href="../history/">Expression history</a>
+      <a id="language" href="?lang=zh-CN">中文</a>
     </div>
     <output id="status" aria-live="off">Loading</output>
   </section>
@@ -96,5 +100,7 @@ output { display: block; margin-top: 14px; color: #c7f597; min-height: 1.55em; }
 </main>
 <script src="dfm-player.js" defer></script>
 <script src="motion.js" defer></script>
+<script src="assets/procedural-motion.js" defer></script>
 <script src="procedural-face.js" defer></script>
+<script src="expression-names.js" defer></script>
 <script src="preview.js" defer></script>

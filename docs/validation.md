@@ -23,9 +23,9 @@ N32R16 build build-u1i5bfyq passed with three existing alarm UI warnings. App si
 
 ## Procedural comparison
 
-Edge verified three pixel-identical interruption frames, automatic return to idle, gaze across a listening loop, drag and release, and navigation at 390 px. The Canvas player generates five expressions from shape, color and timing parameters. The ESP32-S3 candidate handles 29 semantic entries and has completed its first installation and display-timing checks. Physical acceptance is in progress. [Device trial](procedural-device-trial.md)
+The 17 December mainline checks passed App readback, startup identity, five screen checks and 12 expression requests. The owner confirmed normal expression interaction and reported occasional speech stutter. The firmware tests cover all 29 semantic entries. [Mainline and historical device trials](procedural-device-trial.md)
 
-The revised performances use staggered blinks, asymmetric gaze, squash and rebound, and pupils that bend into smile arcs. The browser offers a full performance sequence and a quick-cut comparison. At 40, 65, 95 and 120 ms sampling intervals, four interruption positions yielded 64 pixel-identical first frames. At 10 ms sampling, the eye whites stayed separate throughout each standalone performance and return to idle.
+The first five-performance browser prototype introduced staggered blinks, asymmetric gaze, squash and rebound, and pupils that bend into smile arcs. Its tests covered 64 pixel-identical first frames across four interruption positions and four sampling intervals. The current browser player takes its pose data from the firmware export. [Motion source and playback](history.md)
 
 ## Evolution archive
 

@@ -10,9 +10,9 @@ const copy = chinese ? {
   baseline: '原转场', retarget: '接续眼部运动', replay: '播放对照',
   proceduralTitle: 'DeskBot 全实时表情', proceduralLabel: '程序绘制', layeredLabel: 'r8 分层表情',
   proceduralGuide: '完整播放看每个表情的起势和收尾。快切对照看中途接续。待机和聆听时可拖动试追视。',
-  replayFull: '完整播放', replayCut: '快切对照',
+  replayFull: '播放全套', replayCut: '快切对照',
   tryProcedural: '试全实时绘制', tryRetarget: '看转场对照',
-  names: { idle: '待机', listening: '聆听', happy: '开心', surprised: '惊讶', thinking: '思考' },
+  expressions: '全部 29 个表情', history: '历代表情对照', language: 'English',
   loading: '正在加载', error: '表情资源加载失败。请从本地 HTTP 服务打开预览。',
   switching: '切换中', following: '跟随触点', release: '松手回中',
 } : {
@@ -20,9 +20,9 @@ const copy = chinese ? {
   baseline: 'Original transition', retarget: 'Retarget with motion', replay: 'Run comparison',
   proceduralTitle: 'DeskBot procedural expressions', proceduralLabel: 'Procedural rendering', layeredLabel: 'Layered r8',
   proceduralGuide: 'Play each expression in full, or compare mid-motion cuts. Drag either face in idle or listening to try gaze tracking.',
-  replayFull: 'Play full expressions', replayCut: 'Compare quick cuts',
+  replayFull: 'Play all expressions', replayCut: 'Compare quick cuts',
   tryProcedural: 'Try procedural rendering', tryRetarget: 'Compare transitions',
-  names: { idle: 'Idle', listening: 'Listen', happy: 'Joy', surprised: 'Surprise', thinking: 'Thinking' },
+  expressions: 'All 29 expressions', history: 'Expression history', language: '中文',
   loading: 'Loading', error: 'The expression pack could not load. Open this preview through the local HTTP server.',
   switching: 'Transitioning', following: 'Following touch', release: 'Returning to center',
 };
@@ -44,14 +44,35 @@ fullButton.hidden = !procedural;
 document.querySelector('#baseline-label').textContent = procedural ? copy.layeredLabel : copy.baseline;
 document.querySelector('#retarget-label').textContent = procedural ? copy.proceduralLabel : copy.retarget;
 const modeLink = document.querySelector('#comparison-mode');
-if (procedural) params.delete('mode');
-else params.set('mode', 'procedural');
-modeLink.href = '?' + params.toString();
+const modeParams = new URLSearchParams(params);
+if (procedural) modeParams.delete('mode');
+else modeParams.set('mode', 'procedural');
+modeLink.href = '?' + modeParams.toString();
 modeLink.textContent = procedural ? copy.tryRetarget : copy.tryProcedural;
+const language = document.querySelector('#language');
+const languageParams = new URLSearchParams(params);
+languageParams.set('lang', chinese ? 'en' : 'zh-CN');
+language.href = '?' + languageParams.toString();
+language.textContent = copy.language;
+const historyLink = document.querySelector('#history-link');
+historyLink.href = '../history/?compare=procedural&lang=' + document.documentElement.lang;
+historyLink.textContent = copy.history;
+const nameOf = key => window.DeskBotExpressionNames[key]?.[chinese ? 0 : 1] || key;
+const picker = document.querySelector('#expression-picker');
+picker.hidden = !procedural;
+picker.disabled = true;
+picker.setAttribute('aria-label', copy.expressions);
+if (procedural) {
+  picker.add(new Option(copy.expressions, ''));
+  picker.options[0].disabled = true;
+  for (const key of Object.keys(window.DeskBotExpressionNames)) {
+    if (DeskBotProceduralFace.timeline(key)) picker.add(new Option(nameOf(key), key));
+  }
+}
 const buttons = [...document.querySelectorAll('[data-expression]')];
 indicator.textContent = copy.loading;
 for (const button of buttons) {
-  button.textContent = copy.names[button.dataset.expression];
+  button.textContent = nameOf(button.dataset.expression);
   button.disabled = true;
 }
 
@@ -69,10 +90,17 @@ async function start() {
     {name: 'happy', at: 0}, {name: 'surprised', at: 760},
     {name: 'thinking', at: 920}, {name: 'idle', at: 1880},
   ];
-  const fullExpressions = [
-    {name: 'listening', at: 1500}, {name: 'happy', at: 3050},
-    {name: 'surprised', at: 5940}, {name: 'thinking', at: 8380}, {name: 'idle', at: 11650},
-  ];
+  const fullExpressions = [];
+  if (procedural) {
+    let at = 0;
+    for (const option of [...picker.options].slice(1)) {
+      const name = option.value;
+      const {entry, body, exit} = DeskBotProceduralFace.timeline(name);
+      fullExpressions.push({name, at});
+      at += entry + body + exit;
+    }
+    fullExpressions.push({name: 'idle', at});
+  }
   let sequence = quickCuts;
   let sequenceIndex = sequence.length, sequenceTime = 0;
   let gaze = new DeskBotGaze();
@@ -120,7 +148,20 @@ async function start() {
   });
 
   function select(name) {
-    for (const player of faces) player.request(name);
+    for (const player of faces) {
+      player.request(name === 'neutral' && player instanceof DeskBotLayeredFace ? 'idle' : name);
+    }
+    if (procedural) picker.value = name;
+  }
+
+  function selectManually(name) {
+    sequenceIndex = sequence.length;
+    select(name);
+    lastFrame = nextFrame = null;
+    if (procedural) {
+      languageParams.set('expression', name);
+      language.href = '?' + languageParams.toString();
+    }
   }
 
   function play(cues) {
@@ -137,15 +178,15 @@ async function start() {
   if (procedural) {
     fullButton.disabled = false;
     fullButton.addEventListener('click', () => play(fullExpressions));
+    picker.disabled = false;
+    picker.addEventListener('change', () => selectManually(picker.value));
+    const remembered = params.get('expression');
+    if (DeskBotProceduralFace.timeline(remembered)) selectManually(remembered);
   }
 
   for (const button of buttons) {
     button.disabled = false;
-    button.addEventListener('click', () => {
-      sequenceIndex = sequence.length;
-      select(button.dataset.expression);
-      lastFrame = nextFrame = null;
-    });
+    button.addEventListener('click', () => selectManually(button.dataset.expression));
   }
 
   function advancePlayers(elapsed) {
@@ -186,7 +227,7 @@ async function start() {
       const state = face.phase === 'entry' || face.phase === 'exit' ? copy.switching
         : face.acceptsGaze() && toggle.checked && gaze.held ? copy.following
         : face.acceptsGaze() && toggle.checked && (gaze.x.velocity || gaze.y.velocity) ? copy.release
-        : copy.names[semantic];
+        : nameOf(semantic);
       if (indicator.textContent !== state) indicator.textContent = state;
       for (const button of buttons) {
         button.setAttribute('aria-pressed', String(semantic === button.dataset.expression));

@@ -14,7 +14,7 @@
         square: ["Square Pop · Mosaico", "480 px · 软方造型 · 分支版本"],
         layered: ["圆屏 DFM1 · DeskBot", "360 px · 真实运行资源"],
         published: ["圆屏固定转场", "2026.12.09 · 发布版播放器"],
-        procedural: ["实时程序绘制", "360 px · 连续几何与可打断转场"]
+        procedural: ["DeskBot 全实时表情", "360 px · 29 个语义 · 可打断转场"]
       },
       branch: "Mosaico 分支",
       defaultLabel: "默认选择",
@@ -71,7 +71,7 @@
         square: ["Square Pop · Mosaico", "480 px · soft-square shape · branch"],
         layered: ["Round DFM1 · DeskBot", "360 px · runtime resource"],
         published: ["Fixed round-screen transitions", "2026.12.09 · published player"],
-        procedural: ["Live procedural drawing", "360 px · continuous geometry and cuts"]
+        procedural: ["DeskBot all-procedural", "360 px · 29 expressions · interruptible transitions"]
       },
       branch: "Mosaico branch",
       defaultLabel: "Default",
@@ -167,10 +167,15 @@
         return {key,semantic:key,kind:"gif",asset:{width:480,height:480,kind:"gif",frames:0},profile:{fill:true,fps:0},
           gifPath:`/library/output/imagegen/airboat-expression-study-20261120/gif/${key}.gif`};
       }
-      if (["layered","published","procedural"].includes(edition.id)) {
+      if (edition.id === "procedural") {
+        const timeline = window.DeskBotProceduralFace.timeline(key);
+        if (!timeline) return null;
+        return {key,semantic:key,kind:"procedural",timeline,
+          asset:{width:360,height:360,semantic:timeline.visual},profile:{loop:timeline.loop}};
+      }
+      if (["layered","published"].includes(edition.id)) {
         const actual = key;
-        if (edition.id === "procedural" && !["idle","listening","happy","surprised","thinking"].includes(actual)) return null;
-        if (edition.id !== "procedural" && !data.contour[key]) return null;
+        if (!data.contour[key]) return null;
         const layered = {width:360,height:360,fps:25,frames:0,kind:"dfm",semantic:actual};
         return {key,semantic:actual,asset:layered,profile:{fps:25,loop:actual === "idle" || actual === "listening"},kind:edition.id};
       }

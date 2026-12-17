@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">DeskBot procedural expression rendering path</title>
+  <desc id="desc">Events and motion targets drive procedural facial geometry, which is rasterized into PSRAM and handed to GFX for the ST77916 display. The same motion table is exported to the bilingual Canvas workbench.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#091422"/>
+      <stop offset="1" stop-color="#101c2d"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#80e8bd"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7dc8ff"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="560" rx="28" fill="url(#bg)"/>
+  <text x="38" y="48" fill="#f0f6ff" font-size="24" font-weight="700" font-family="Arial, sans-serif">DeskBot · live expression rendering</text>
+  <text x="38" y="76" fill="#96abc3" font-size="14" font-family="Arial, sans-serif">Motion table → continuous pose → RGB565 → display</text>
+
+  <g font-family="Arial, sans-serif">
+    <rect x="36" y="118" width="190" height="208" rx="18" fill="#13263a" stroke="#31536b"/>
+    <text x="56" y="151" fill="#80e8bd" font-size="13" font-weight="700" letter-spacing="1">INPUT</text>
+    <text x="56" y="183" fill="#f0f6ff" font-size="18" font-weight="700">Device events</text>
+    <text x="56" y="218" fill="#c2d2e5" font-size="14">Xiaozhi emotion</text>
+    <text x="56" y="244" fill="#c2d2e5" font-size="14">Touch gaze</text>
+    <text x="56" y="270" fill="#c2d2e5" font-size="14">Dual-mic direction</text>
+    <text x="56" y="302" fill="#7893ad" font-size="12">Touch has priority</text>
+
+    <rect x="251" y="118" width="190" height="208" rx="18" fill="#17283c" stroke="#3d6577"/>
+    <text x="271" y="151" fill="#80e8bd" font-size="13" font-weight="700" letter-spacing="1">TIMELINE</text>
+    <text x="271" y="183" fill="#f0f6ff" font-size="18" font-weight="700">Motion table</text>
+    <text x="271" y="218" fill="#c2d2e5" font-size="14">29 semantic entries</text>
+    <text x="271" y="244" fill="#c2d2e5" font-size="14">Retarget from current pose</text>
+    <text x="271" y="270" fill="#c2d2e5" font-size="14">360 ms transition</text>
+    <text x="271" y="302" fill="#7893ad" font-size="12">Shared lifecycle per event</text>
+
+    <rect x="466" y="118" width="190" height="208" rx="18" fill="#1a2940" stroke="#53607f"/>
+    <text x="486" y="151" fill="#b3a2ff" font-size="13" font-weight="700" letter-spacing="1">POSE</text>
+    <text x="486" y="183" fill="#f0f6ff" font-size="18" font-weight="700">Face geometry</text>
+    <text x="486" y="218" fill="#c2d2e5" font-size="14">Eyelids and eye shape</text>
+    <text x="486" y="244" fill="#c2d2e5" font-size="14">Pupils and gaze</text>
+    <text x="486" y="270" fill="#c2d2e5" font-size="14">Color and accents</text>
+    <text x="486" y="302" fill="#7893ad" font-size="12">Independent motion timing</text>
+
+    <rect x="681" y="118" width="190" height="208" rx="18" fill="#192c3b" stroke="#4c766e"/>
+    <text x="701" y="151" fill="#80e8bd" font-size="13" font-weight="700" letter-spacing="1">RASTER</text>
+    <text x="701" y="183" fill="#f0f6ff" font-size="18" font-weight="700">PSRAM renderer</text>
+    <text x="701" y="218" fill="#c2d2e5" font-size="14">RGB565 double buffers</text>
+    <text x="701" y="244" fill="#c2d2e5" font-size="14">Complete frame ready</text>
+    <text x="701" y="270" fill="#c2d2e5" font-size="14">Changed-region copy</text>
+    <text x="701" y="302" fill="#7893ad" font-size="12">One frame generation</text>
+
+    <rect x="896" y="118" width="168" height="208" rx="18" fill="#182c3c" stroke="#407c8d"/>
+    <text x="916" y="151" fill="#7dc8ff" font-size="13" font-weight="700" letter-spacing="1">DISPLAY</text>
+    <text x="916" y="183" fill="#f0f6ff" font-size="18" font-weight="700">GFX → LCD</text>
+    <text x="916" y="218" fill="#c2d2e5" font-size="14">Frame handoff</text>
+    <text x="916" y="244" fill="#c2d2e5" font-size="14">ST77916</text>
+    <text x="916" y="270" fill="#c2d2e5" font-size="14">360 × 360 · QSPI</text>
+    <text x="916" y="302" fill="#7893ad" font-size="12">LCD block completion</text>
+  </g>
+
+  <g fill="none" stroke="#80e8bd" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M226 222 H246"/>
+    <path d="M441 222 H461"/>
+    <path d="M656 222 H676"/>
+    <path d="M871 222 H891"/>
+  </g>
+
+  <path d="M346 326 V388 H501" fill="none" stroke="#7dc8ff" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#arrow-blue)"/>
+  <rect x="508" y="366" width="556" height="118" rx="18" fill="#10243a" stroke="#3b6480"/>
+  <text x="532" y="398" fill="#7dc8ff" font-size="13" font-weight="700" letter-spacing="1" font-family="Arial, sans-serif">BILINGUAL REVIEW PATH</text>
+  <text x="532" y="432" fill="#f0f6ff" font-size="18" font-weight="700" font-family="Arial, sans-serif">Firmware motion table → versioned export → Canvas workbench</text>
+  <text x="532" y="460" fill="#a9bdd2" font-size="14" font-family="Arial, sans-serif">Full-speed playback · scrub · mirror · quick cuts · source hash</text>
+  <rect x="36" y="390" width="400" height="92" rx="16" fill="#122439" stroke="#31536b"/>
+  <text x="58" y="423" fill="#80e8bd" font-size="13" font-weight="700" letter-spacing="1" font-family="Arial, sans-serif">DEVICE BEHAVIOR</text>
+  <text x="58" y="451" fill="#c2d2e5" font-size="14" font-family="Arial, sans-serif">Pose and gaze stay interruptible while the display refreshes.</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">DeskBot 全实时表情渲染链路</title>
+  <desc id="desc">设备事件和动作表驱动实时脸部几何，在 PSRAM 中绘制 RGB565 帧，再由 GFX 交接至 ST77916 屏幕。相同动作表导出到双语 Canvas 工作台。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#091422"/>
+      <stop offset="1" stop-color="#101c2d"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#80e8bd"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7dc8ff"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="560" rx="28" fill="url(#bg)"/>
+  <text x="38" y="48" fill="#f0f6ff" font-size="24" font-weight="700" font-family="Arial, 'Microsoft YaHei', sans-serif">DeskBot · 全实时表情渲染</text>
+  <text x="38" y="76" fill="#96abc3" font-size="14" font-family="Arial, 'Microsoft YaHei', sans-serif">动作表 → 连续姿态 → RGB565 → 屏幕</text>
+
+  <g font-family="Arial, 'Microsoft YaHei', sans-serif">
+    <rect x="36" y="118" width="190" height="208" rx="18" fill="#13263a" stroke="#31536b"/>
+    <text x="56" y="151" fill="#80e8bd" font-size="13" font-weight="700" letter-spacing="1">输入事件</text>
+    <text x="56" y="183" fill="#f0f6ff" font-size="18" font-weight="700">设备交互</text>
+    <text x="56" y="218" fill="#c2d2e5" font-size="14">小智情绪</text>
+    <text x="56" y="244" fill="#c2d2e5" font-size="14">触摸追视</text>
+    <text x="56" y="270" fill="#c2d2e5" font-size="14">双麦克风方向</text>
+    <text x="56" y="302" fill="#7893ad" font-size="12">触摸优先</text>
+
+    <rect x="251" y="118" width="190" height="208" rx="18" fill="#17283c" stroke="#3d6577"/>
+    <text x="271" y="151" fill="#80e8bd" font-size="13" font-weight="700" letter-spacing="1">动作时间轴</text>
+    <text x="271" y="183" fill="#f0f6ff" font-size="18" font-weight="700">姿态表</text>
+    <text x="271" y="218" fill="#c2d2e5" font-size="14">29 个语义入口</text>
+    <text x="271" y="244" fill="#c2d2e5" font-size="14">从当前姿态接续</text>
+    <text x="271" y="270" fill="#c2d2e5" font-size="14">360 ms 过渡</text>
+    <text x="271" y="302" fill="#7893ad" font-size="12">每个事件保留生命周期</text>
+
+    <rect x="466" y="118" width="190" height="208" rx="18" fill="#1a2940" stroke="#53607f"/>
+    <text x="486" y="151" fill="#b3a2ff" font-size="13" font-weight="700" letter-spacing="1">姿态</text>
+    <text x="486" y="183" fill="#f0f6ff" font-size="18" font-weight="700">脸部几何</text>
+    <text x="486" y="218" fill="#c2d2e5" font-size="14">眼睑与眼形</text>
+    <text x="486" y="244" fill="#c2d2e5" font-size="14">瞳孔与视线</text>
+    <text x="486" y="270" fill="#c2d2e5" font-size="14">底色与装饰</text>
+    <text x="486" y="302" fill="#7893ad" font-size="12">各动作独立节拍</text>
+
+    <rect x="681" y="118" width="190" height="208" rx="18" fill="#192c3b" stroke="#4c766e"/>
+    <text x="701" y="151" fill="#80e8bd" font-size="13" font-weight="700" letter-spacing="1">绘制</text>
+    <text x="701" y="183" fill="#f0f6ff" font-size="18" font-weight="700">PSRAM 渲染</text>
+    <text x="701" y="218" fill="#c2d2e5" font-size="14">RGB565 双缓冲</text>
+    <text x="701" y="244" fill="#c2d2e5" font-size="14">完整帧就绪</text>
+    <text x="701" y="270" fill="#c2d2e5" font-size="14">复制变化区域</text>
+    <text x="701" y="302" fill="#7893ad" font-size="12">同一帧代次</text>
+
+    <rect x="896" y="118" width="168" height="208" rx="18" fill="#182c3c" stroke="#407c8d"/>
+    <text x="916" y="151" fill="#7dc8ff" font-size="13" font-weight="700" letter-spacing="1">显示</text>
+    <text x="916" y="183" fill="#f0f6ff" font-size="18" font-weight="700">GFX → LCD</text>
+    <text x="916" y="218" fill="#c2d2e5" font-size="14">完整帧交接</text>
+    <text x="916" y="244" fill="#c2d2e5" font-size="14">ST77916</text>
+    <text x="916" y="270" fill="#c2d2e5" font-size="14">360 × 360 · QSPI</text>
+    <text x="916" y="302" fill="#7893ad" font-size="12">LCD 末块完成</text>
+  </g>
+
+  <g fill="none" stroke="#80e8bd" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M226 222 H246"/>
+    <path d="M441 222 H461"/>
+    <path d="M656 222 H676"/>
+    <path d="M871 222 H891"/>
+  </g>
+
+  <path d="M346 326 V388 H501" fill="none" stroke="#7dc8ff" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#arrow-blue)"/>
+  <rect x="508" y="366" width="556" height="118" rx="18" fill="#10243a" stroke="#3b6480"/>
+  <text x="532" y="398" fill="#7dc8ff" font-size="13" font-weight="700" letter-spacing="1" font-family="Arial, 'Microsoft YaHei', sans-serif">双语评审链路</text>
+  <text x="532" y="432" fill="#f0f6ff" font-size="18" font-weight="700" font-family="Arial, 'Microsoft YaHei', sans-serif">固件姿态表 → 版本化导出 → Canvas 工作台</text>
+  <text x="532" y="460" fill="#a9bdd2" font-size="14" font-family="Arial, 'Microsoft YaHei', sans-serif">原速播放 · 拖帧 · 镜像 · 快切 · 源码哈希</text>
+  <rect x="36" y="390" width="400" height="92" rx="16" fill="#122439" stroke="#31536b"/>
+  <text x="58" y="423" fill="#80e8bd" font-size="13" font-weight="700" letter-spacing="1" font-family="Arial, 'Microsoft YaHei', sans-serif">设备表现</text>
+  <text x="58" y="451" fill="#c2d2e5" font-size="14" font-family="Arial, 'Microsoft YaHei', sans-serif">屏幕刷新期间仍可打断表演并更新视线。</text>
+</svg>

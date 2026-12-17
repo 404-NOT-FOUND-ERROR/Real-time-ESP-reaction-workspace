@@ -44,7 +44,7 @@
           this.dfmBytes = await getDfmBytes();
           this.runtimeClass = this.edition.id === "published" ? window.DeskBotPublishedFace : window.DeskBotLayeredFace;
           this.player = new this.runtimeClass(this.dfmBytes);
-          this.player.request(this.profile.semantic, true);
+          this.player.request(this.profile.semantic === "neutral" ? "idle" : this.profile.semantic, true);
           this.updateRuntimeTimeline();
         } else if (this.edition.id === "procedural") {
           this.player = new window.DeskBotProceduralFace();
@@ -84,7 +84,7 @@
     reset() {
       if (["layered","published"].includes(this.edition.id)) {
         this.player = new this.runtimeClass(this.dfmBytes);
-        this.player.request(this.profile.semantic, true);
+        this.player.request(this.profile.semantic === "neutral" ? "idle" : this.profile.semantic, true);
       } else if (this.edition.id === "procedural") {
         this.player = new window.DeskBotProceduralFace();
         this.player.request(this.profile.semantic);
@@ -94,10 +94,11 @@
     updateRuntimeTimeline() {
       const semantic = this.profile.semantic;
       if (this.edition.id === "procedural") {
-        this.duration = measureProceduralDuration(semantic);
-        this.phaseRanges = semantic === "idle" ? [["performance",0,this.duration]]
-          : semantic === "listening" ? [["entry",0,360],["performance",360,this.duration]]
-            : [["entry",0,360],["performance",360,this.duration-360],["exit",this.duration-360,this.duration]];
+        const {entry,body,exit} = this.profile.timeline;
+        const bodyEnd = entry + body;
+        this.duration = bodyEnd + exit;
+        this.phaseRanges = [["entry",0,entry],["performance",entry,bodyEnd],["exit",bodyEnd,this.duration]]
+          .filter(([,start,end]) => end > start);
         return;
       }
       const clip = this.player.clips[semantic === "neutral" ? "idle" : semantic];
@@ -115,7 +116,7 @@
       if (!this.isRuntime() || !profile) return false;
       this.semantic = semantic;
       this.profile = profile;
-      this.player.request(profile.semantic, true);
+      this.player.request(profile.kind !== "procedural" && profile.semantic === "neutral" ? "idle" : profile.semantic, true);
       this.updateRuntimeTimeline();
       return true;
     }
@@ -128,7 +129,7 @@
         this.player.advance(step);
         remaining -= step;
         const semantic = this.profile.semantic;
-        if (playbackMode === "loop" && !["idle","listening"].includes(semantic) &&
+        if (playbackMode === "loop" && !["idle","neutral","listening"].includes(semantic) &&
             this.player.phase === "idle" && this.player.current === "idle") {
           this.player.request(semantic,true);
         }
@@ -180,22 +181,6 @@
       this.closed = true;
       this.player?.close?.();
     }
-  }
-
-  function measureProceduralDuration(name) {
-    const face = new window.DeskBotProceduralFace();
-    face.request(name);
-    let elapsed = 0, previousClock = 0, bodyStarted = name === "idle";
-    while (elapsed < 15000) {
-      face.advance(20);
-      elapsed += 20;
-      if (name === "idle" || name === "listening") {
-        if (bodyStarted && face.clock < previousClock) return elapsed;
-        if (face.phase === "body") bodyStarted = true;
-        previousClock = face.clock;
-      } else if (face.current === "idle" && face.phase === "idle") return elapsed;
-    }
-    return 15000;
   }
 
   class GifFrames {

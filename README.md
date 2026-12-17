@@ -8,11 +8,19 @@ A real-time reaction layer for DeskBot’s 360 × 360 circular display on ESP32-
 
 *Browser render using the DeskBot r8 pack. Touch and release, followed by joy → surprise → thinking.*
 
+## How the live renderer reaches the screen
+
+![DeskBot live expression rendering from device events and the motion table through PSRAM, GFX and the circular display](docs/media/rendering-pipeline-en.svg)
+
+DeskBot's firmware motion table provides 19 performances and 10 semantic aliases for 29 expression entries. The procedural runtime draws eye shapes, pupils, color and accents into an RGB565 frame in PSRAM. It carries the current pose into a new event, applies gaze during idle and listening, and hands completed frames to GFX for changed-region updates on the ST77916.
+
+The browser workbench uses an export of that same firmware motion table, identified by source SHA-256. It supports full-speed review, scrubbing, mirroring and quick cuts beside the layered DFM1 reference.
+
 ## Try the round-screen demo
 
 Run `python -m http.server 8000` in this repository and open [the preview](http://localhost:8000/demo/). Select **Run comparison** to watch the same r8 expressions on two round screens. Joy switches to surprise mid-performance, then to thinking mid-transition. You can also drag either face to try touch gaze in **Idle** and **Listen**.
 
-Open the [procedural comparison](http://localhost:8000/demo/?mode=procedural) to run the same controls against five expressions drawn from live geometry.
+Open the [procedural comparison](http://localhost:8000/demo/?lang=en&mode=procedural) to compare all 29 DeskBot expression entries with r8. Pick an expression or play the whole set.
 
 ## Explore the expression history
 
@@ -32,15 +40,15 @@ Open [the English workbench](http://127.0.0.1:8769/history/?lang=en). Switch lan
 
 **Same time** keeps each edition's original speed. **Same progress** aligns its complete duration. **Quick cuts** sends joy → surprise → thinking → idle during playback. Drag the current runtime or procedural face in idle and listening to try gaze.
 
-The procedural edition currently includes idle, listening, joy, surprise and thinking. The archive checks all 275 available edition/semantic combinations. Use current Chrome or Edge for GIF frame decoding. The historical library is pinned as a Git submodule. For an existing clone, run `git submodule update --init library` before starting. [Sources and playback details](docs/history.md)
+The procedural edition uses the firmware motion table. Its 19 performances and 10 aliases provide 29 selectable entries. Browser checks cover 299 edition and expression combinations. Both preview pages offer English and Chinese. Use current Chrome or Edge for GIF frame decoding. For an existing clone, run `git submodule update --init library` to load the pinned historical library. [Sources and playback details](docs/history.md)
 
-The full procedural DeskBot candidate now handles 29 semantic entries and has passed installation and device UI checks. Physical motion and three audible conversation rounds are next. The first measured complete-update intervals average 81.25 ms during idle and 119.48 ms during transitions. [Device trial and performance](docs/procedural-device-trial.md)
+The 17 December mainline install passed App readback, startup identity, five screen checks and 12 expression requests. The owner confirmed normal expression interaction and reported occasional speech stutter. All 29 semantic entries and pixel-equivalent partial redraw were checked in the host regression. The device record also includes a frame-by-frame timing example from the 16 December recovery build. [Device checks and timing](docs/procedural-device-trial.md)
 
 | Input | On-screen response |
 | --- | --- |
 | Touch | The pupils follow the contact in idle and listening. The eyelids lag slightly, and release adds a small rebound. |
 | Dual microphones | During listening, stable sound direction can prompt a glance. Touch takes priority. |
-| Expression event | The DFM1 player takes the current eye layers and background into the new pose while carrying the recent motion of each eye. A one-shot performance returns to idle when it finishes. |
+| Expression event | The procedural player retargets from the current pose and carries recent eye motion into the new sequence. One-shot performances follow their motion-table lifecycle and return to idle when they finish. |
 
 [Runtime and integration](docs/integration.md) · [Device validation](docs/validation.md)
 

@@ -27,21 +27,18 @@
       current:'Current procedural edition',frame:'frame',previewOnly:'Browser preview',timeMeaning:'Same time keeps original speed. Same progress aligns total clip duration.',
     }
   };
-  const semanticNames = {
-    idle:['待机','Idle'],listening:['聆听','Listen'],happy:['开心','Joy'],laughing:['大笑','Laugh'],surprised:['惊讶','Surprise'],shocked:['受惊','Startled'],
-    thinking:['思考','Thinking'],question:['好奇歪头','Curious tilt'],confused:['晕乎乎','Dizzy'],look_around:['张望','Look around'],sad:['难过','Sad'],crying:['哭泣','Crying'],
-    angry:['生气','Angry'],sleepy:['困倦','Sleepy'],tried:['疲惫','Tired'],relaxed:['放松','Relaxed'],confident:['得意','Proud'],silly:['俏皮','Playful'],funny:['搞怪','Goofy'],
-    winking:['眨眼','Wink'],beat_swing:['摇摆','Sway'],loving:['喜欢','Affection'],embarrassed:['害羞','Shy'],delicious:['好吃','Delicious'],insert:['登场','Pop in'],
-    look_left:['看左','Look left'],look_right:['看右','Look right'],eat:['吃东西','Eating'],neutral:['默认眼神','Neutral'],waiting:['等待','Waiting'],bored:['无聊','Bored'],drowsy:['打盹','Drowsy']
-  };
+  const semanticNames = window.DeskBotExpressionNames;
   let saved = {};
   try { saved=JSON.parse(localStorage.getItem('face-evolution')||'{}'); } catch {}
   const query = new URLSearchParams(location.search);
   let lang = query.get('lang') || saved.lang || 'zh-CN';
   if (!ui[lang]) lang='zh-CN';
   let semantic = saved.semantic in semanticNames ? saved.semantic : 'happy';
-  let selected = (saved.selected || ['original','procedural']).filter(id=>catalog.editions.some(edition=>edition.id===id)).slice(0,4);
-  if (selected.length<2) selected=['original','procedural'];
+  const defaultEditions = ['layered','procedural'];
+  const comparison = query.get('compare');
+  let selected = (comparison === 'procedural' ? defaultEditions : saved.selected || defaultEditions)
+    .filter(id=>catalog.editions.some(edition=>edition.id===id)).slice(0,4);
+  if (selected.length<2) selected=[...defaultEditions];
   let viewport = saved.viewport==='square'?'square':'device';
   let alignment = saved.alignment==='progress'?'progress':'time';
   let playback = 'complete', speed=1, playing=true, clock=0, span=10000, active=1;
@@ -376,5 +373,9 @@
   document.addEventListener('visibilitychange',()=>{lastTick=null;if(document.hidden){playing=false;panels.forEach(panel=>panel.gaze.release());}});
   window.addEventListener('blur',()=>panels.forEach(panel=>panel.gaze.release()));
   window.FaceEvolution={selectSemantic,seek,replay,get panels(){return panels;},get state(){return {lang,semantic,selected,clock,span,playing,quick,loading,alignment,playback};}};
+  if (comparison === 'procedural') {
+    query.delete('compare');
+    window.history.replaceState(null,'','?'+query);
+  }
   rebuild();updateLanguage();requestAnimationFrame(tick);
 })();

@@ -40,7 +40,7 @@ The Mosaico Square Pop edition remains a distinct branch for the rounded-rectang
 | Interruptible DFM1 | Current `demo/dfm-player.js` | DeskBot circle |
 | Procedural | Current `demo/procedural-face.js` | DeskBot circle |
 
-The archive indexes 32 semantic names across 11 major stages. Each stage keeps its recorded mapping, including shared performances. The current procedural edition covers idle, listening, joy, surprise and thinking. Empty combinations show their availability directly in the panel.
+The archive indexes 32 semantic names across 11 major stages. The procedural edition exposes all 29 DeskBot firmware entries, including aliases with shared visuals and distinct playback behavior. Run `python scripts/export-procedural-motion.py <path-to-studio_procedural_motion.h>` to refresh its browser data from a known firmware build. The generated asset records the source hash.
 
 The published and current DFM1 players read the same `demo/assets/face-motion.dfm`. SHA-256 is `25b39d74cd08e29c0a2c2b954ffde67f20054b9dec17c60560ed476f40742d73`. Their transition behavior can be compared against identical artwork.
 
