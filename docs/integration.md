@@ -1,5 +1,13 @@
 # Runtime and integration
 
+## Procedural rendering on DeskBot
+
+The current DeskBot mainline samples poses from its generated motion table and draws eye geometry, clipped pupils, background and accents into RGB565 frames in PSRAM. The face task carries the current pose into each new expression. GFX takes the finished frame and sends changed regions to the ST77916. The Canvas preview uses the same exported motion table for reviewing the pose and timing.
+
+[Motion table export and playback](history.md) · [Mainline device checks](procedural-device-trial.md) · [DeskBot expression skill](https://github.com/404-NOT-FOUND-ERROR/Face_Expression_Parametric_Workbench/tree/main/skills/deskbot-expression-workflow)
+
+## Layered DFM1 reference
+
 ```mermaid
 flowchart LR
     Touch["Touch samples"] --> Gaze["Live gaze"]

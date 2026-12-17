@@ -26,7 +26,7 @@ Open the [procedural comparison](http://localhost:8000/demo/?lang=en&mode=proced
 
 The bilingual workbench brings **11 major editions** onto one timeline, from the original EAFs and first artwork to Mosaico Square Pop and DeskBot's live geometry. Compare **two to four editions**, choose from **32 semantic names**, and inspect entry, performance and return. Each edition plays its recorded assets and mappings.
 
-![Expression evolution workbench comparing the original EAFs and live procedural face](docs/media/history-overview.png)
+![The DeskBot history workbench comparing the layered and live versions of Joy](docs/media/procedural-comparison-en.png)
 
 ```sh
 git clone --recurse-submodules https://github.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace.git
@@ -50,7 +50,7 @@ The 17 December mainline install passed App readback, startup identity, five scr
 | Dual microphones | During listening, stable sound direction can prompt a glance. Touch takes priority. |
 | Expression event | The procedural player retargets from the current pose and carries recent eye motion into the new sequence. One-shot performances follow their motion-table lifecycle and return to idle when they finish. |
 
-[Runtime and integration](docs/integration.md) · [Device validation](docs/validation.md)
+[Runtime and integration](docs/integration.md) · [Device validation](docs/validation.md) · [DeskBot expression skill](https://github.com/404-NOT-FOUND-ERROR/Face_Expression_Parametric_Workbench/tree/main/skills/deskbot-expression-workflow)
 
 ## Related projects
 

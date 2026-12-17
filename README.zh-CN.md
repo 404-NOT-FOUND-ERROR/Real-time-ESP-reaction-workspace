@@ -26,7 +26,7 @@
 
 双语工作台将 **11 个主要版本** 放到同一条时间线上，从官方 EAF、第一套美术到 Mosaico Square Pop 和 DeskBot 实时几何。支持 **2–4 版本同屏**、**32 个语义名称**，以及进入、表演、收尾分段。每一代读取当时的素材和映射。
 
-![表情演进工作台，比较官方 EAF 与程序绘制](docs/media/history-overview.png)
+![DeskBot 表情演进工作台中，分层版与全实时版的开心表情对照](docs/media/procedural-comparison-zh.png)
 
 ```sh
 git clone --recurse-submodules https://github.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace.git
@@ -50,7 +50,7 @@ python scripts/serve.py
 | 双麦 | 聆听时可根据稳定的左右声源侧看，有触摸时优先跟手。 |
 | 表情事件 | 程序绘制播放器从当前姿态接续到新动作，并延续近期眼部运动。单次表演按姿态表定义的生命周期结束后回到待机。 |
 
-[运行与接入](docs/integration.md) · [实机验证](docs/validation.md)
+[运行与接入](docs/integration.md) · [实机验证](docs/validation.md) · [DeskBot 表情工作流技能](https://github.com/404-NOT-FOUND-ERROR/Face_Expression_Parametric_Workbench/tree/main/skills/deskbot-expression-workflow)
 
 ## 关联项目
 
