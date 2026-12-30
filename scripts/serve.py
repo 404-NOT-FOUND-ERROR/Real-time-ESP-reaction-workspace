@@ -29,11 +29,9 @@ class WorkspaceHandler(SimpleHTTPRequestHandler):
 def main():
     repository = Path(__file__).resolve().parents[1]
     bundled_library = repository / "library"
-    local_library = repository.parents[2] / "ESP AirBoat" / "expression-library"
-    default_library = bundled_library if (bundled_library / "docs/product/expression-workbench-data.js").is_file() else local_library
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8769)
-    parser.add_argument("--library", type=Path, default=default_library)
+    parser.add_argument("--library", type=Path, default=bundled_library)
     args = parser.parse_args()
     library = args.library.resolve()
     if not (library / "docs/product/expression-workbench-data.js").is_file():

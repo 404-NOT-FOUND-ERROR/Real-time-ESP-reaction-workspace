@@ -1,32 +1,60 @@
-# 实时 ESP 反应工作台
+# DeskBot 圆屏表情工作台
 
 [English](README.md) · **简体中文**
 
-面向 DeskBot 360 × 360 圆屏的 ESP32-S3 实时动作层。拖动时，眼睛追随手指，松手后轻轻回弹。收到新表情时，眼睛和底色从当下的姿态接着变化。
+同样是「搞怪」，吸血鬼绯夜放出蝙蝠吓人，蝙蝠一掉头，他先躲了。牛仔流金沙丘想抛接雪茄耍帅，差点失手，幸好胡子接住了。
 
-![DeskBot 圆屏预览，展示摸脸追视和途中切换表情](docs/media/reaction-preview.gif)
+[![绯夜和流金沙丘在两块圆屏上演出开心、生气、困惑、搞怪和放松](artifacts/round-face-v2/duet.gif)](https://raw.githubusercontent.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace/main/artifacts/round-face-v2/characters.html)
 
-*画面由浏览器使用 DeskBot r8 表情包渲染。先拖动再松手，然后从开心途中切到惊讶，再切到思考。*
+**[下载双语离线工作台](https://raw.githubusercontent.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace/main/artifacts/round-face-v2/characters.html)** · [看全套 27 组定格对照](artifacts/round-face-v2/character-sheet.png) · [构建与实测](docs/characters.md#中文)
 
-## 全实时渲染如何到达屏幕
+把页面保存为 `characters.html`，双击打开，右上角可切换语言。两位角色都用 DeskBot 的 C++ 播放器实时绘制，电脑上就能体验 360 × 360 圆屏的表情。
 
-![DeskBot 从设备事件和姿态表经过 PSRAM、GFX 到圆屏的全实时渲染](docs/media/rendering-pipeline-zh.svg)
+## 先猜猜谁在装镇定
 
-固件姿态表含 19 段表演和 10 个语义别名，共 29 个表情入口。全实时程序会把眼形、瞳孔、底色和装饰逐帧画入 PSRAM 中的 RGB565 画面。切换时接续当前姿态，待机与聆听时响应视线输入，再由 GFX 更新 ST77916 圆屏的变化区域。
+关掉「表演提示」，选一个表情，看看哪个小动作先暴露了他的心思。再打开提示，放慢速度或逐帧看。
 
-浏览器工作台读取同一份固件姿态表导出数据，并用源码 SHA-256 标记版本。可在分层 DFM1 参考旁原速播放、拖帧、镜像及快切。
+| 表情 | 绯夜 · 吸血鬼 | 流金沙丘 · 牛仔 |
+| --- | --- | --- |
+| 生气 | 咬紧嘴，只露一点牙尖。獠牙收回去了，眼睛还盯着你。 | 收起笑容，摆正脸，只有一边胡梢抽了一下。 |
+| 思考 | 眼珠左右转，坏主意刚冒出来，嘴角就先翘了。 | 盯着胡梢拨弄两下，突然抬眼，有办法了。 |
+| 害羞 | 躲开视线，偷偷回看，被发现又赶紧缩回去。 | 眨眼耍帅弄歪了胡子，越想理好越脸红。 |
 
-## 体验圆屏预览
+选「待机」或「聆听」，在任一圆屏上拖动，两双眼睛会一起跟过来。趁动作还没结束，连点「开心 → 惊讶 → 思考」，新动作会从当下的姿态接上。
 
-在仓库根目录运行 `python -m http.server 8000`，打开[互动预览](http://localhost:8000/demo/?lang=zh-CN)。点「播放对照」，在两块圆屏上看同一组 r8 表演。开心途中切到惊讶，惊讶转场中切到思考。待机和聆听时都可以在任一屏幕拖动试追视。
+## 说话时，看嘴角和胡子
 
-打开[全实时绘制对照](http://localhost:8000/demo/?lang=zh-CN&mode=procedural)，和 r8 并排比较全部 29 个表情入口。可单独选播，也可连续播放全套。
+| 绯夜 | 流金沙丘 |
+| :---: | :---: |
+| ![吸血鬼说话时嘴角收放，露出牙尖](docs/media/vampire-speech.gif) | ![牛仔说话时嘴唇先动，胡梢跟随](docs/media/cowboy-speech.gif) |
+| 嘴角收放，牙尖时隐时现。 | 嘴唇先动，胡梢跟着起伏。 |
 
-## 对比表情的演进
+打开「模拟说话」，两个角色会跟着同一段无声节奏表演。实机从扬声器播放的音频里提取响度和高频变化，分别控制开口和嘴角。短暂停顿时双唇合拢，说完后自然回到原来的表情。
 
-双语工作台将 **11 个主要版本** 放到同一条时间线上，从官方 EAF、第一套美术到 Mosaico Square Pop 和 DeskBot 实时几何。支持 **2–4 版本同屏**、**32 个语义名称**，以及进入、表演、收尾分段。每一代读取当时的素材和映射。
+## 给新角色写一句话
 
-![DeskBot 表情演进工作台中，分层版与全实时版的开心表情对照](docs/media/procedural-comparison-zh.png)
+> 做一只逞强的猫头鹰。受惊先缩成一团，等别人看过来才挺直，最后一根耳羽还在抖。请给每个情绪设计它自己的动作，做成可逐帧看的圆屏预览。
+
+1. [表情创作 Skill](https://github.com/404-NOT-FOUND-ERROR/Face_Expression_Parametric_Workbench/tree/main/skills/deskbot-expression-workflow) 从性格出发，逐个情绪编排动作，安排眼神、嘴型和道具出场的时机。
+2. [角色预览与测试](docs/characters.md#中文) 用同一套播放器核对原速、说话、追视和中途切换。每位角色有 **27 段表演、29 个表情入口**。
+3. [固件接入 Skill](https://github.com/404-NOT-FOUND-ERROR/DeskBot-Hardware/tree/main/.agents/skills/deskbot-firmware-face) 核对目标版本、屏幕刷新、语音和实机表现。
+
+## 小圆屏怎样画得更快
+
+ESP32-S3 分别记录两只眼睛和嘴部的轮廓。胡梢动一下，只需更新它原来和现在占用的区域。牛仔在三次独立的实机待机测试中，每秒完成的画面更新从 **15.97 次**提高到 **22.40 次**。
+
+| 牛仔待机 | 初版 | 优化绘制后 | 按轮廓送屏后 |
+| --- | ---: | ---: | ---: |
+| 每秒完整更新次数 | 15.97 | 18.85 | 22.40 |
+| 平均更新间隔 | 62.62 ms | 53.06 ms | 44.65 ms |
+
+[查看实机采样、局部刷新和语音测试范围](docs/characters.md#中文)
+
+## 回看之前的 11 个版本
+
+从早期 EAF 动画到分层版和实时绘制版，可以同时比较 2–4 个版本，按时间或进度对齐，再慢放、逐帧或镜像。历史工作台保留了 32 个表情名称，其中上一代实时版用 19 段表演和 10 个别名覆盖 29 个入口。
+
+![分层版和上一代实时绘制版的开心表情对照](docs/media/procedural-comparison-zh.png)
 
 ```sh
 git clone --recurse-submodules https://github.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace.git
@@ -34,23 +62,20 @@ cd Real-time-ESP-reaction-workspace
 python scripts/serve.py
 ```
 
-打开[中文工作台](http://127.0.0.1:8769/history/?lang=zh-CN)，右上角可切换语言。选中面板，从左侧换版本，再选表情。支持暂停、拖动时间轴、每次前后移动 40 ms、倍速，以及设备画幅或完整方形。每块面板可独立设置镜像。
+打开[历史工作台](http://127.0.0.1:8769/history/?lang=zh-CN)、[实时与分层对照](http://127.0.0.1:8769/demo/?lang=zh-CN&mode=procedural)或 [r8 追视演示](http://127.0.0.1:8769/demo/?lang=zh-CN)。已有仓库可用 `git submodule update --init library` 补齐历史素材。
 
-![微动作、Mosaico Square Pop、DeskBot DFM1 和程序绘制的四路对照](docs/media/history-comparison.png)
+<details>
+<summary>查看四路对照、追视演示和渲染流程</summary>
 
-「同步时间」保留各版原速，「同步进度」对齐完整时长。「快切」在动作途中依次派发开心、惊讶、思考、待机。当前运行时和程序绘制版可在待机、聆听中拖动追视。
+![历史版本四路对照](docs/media/history-comparison.png)
 
-全实时版使用固件同源动作表。19 段表演和 10 个共享动作的语义提供 29 个入口。浏览器已检查 299 个版本与表情组合。两个预览页面均支持中英切换。GIF 逐帧预览使用当前 Chrome 或 Edge。已有检出可运行 `git submodule update --init library` 加载对应历史素材。[来源与播放规则](docs/history.md)
+![r8 追视与中途切换](docs/media/reaction-preview.gif)
 
-12 月 17 日主线安装通过 App 回读、开机身份、五步圆屏检查和 12 次表情派发。用户确认表情交互正常，也反馈语音偶有卡顿。主机回归覆盖 29 个语义入口和逐像素一致的局部重绘。实机记录还收录了 12 月 16 日恢复版的逐帧时序案例。[实机检查与时序](docs/procedural-device-trial.md#主线安装与实机反馈)
+![设备事件和姿态表经 PSRAM 与 GFX 到圆屏](docs/media/rendering-pipeline-zh.svg)
 
-| 输入 | 屏幕反应 |
-| --- | --- |
-| 触摸 | 待机与聆听时，瞳孔先跟，眼睑稍后跟上，松手时轻回弹。 |
-| 双麦 | 聆听时可根据稳定的左右声源侧看，有触摸时优先跟手。 |
-| 表情事件 | 程序绘制播放器从当前姿态接续到新动作，并延续近期眼部运动。单次表演按姿态表定义的生命周期结束后回到待机。 |
+</details>
 
-[运行与接入](docs/integration.md) · [实机验证](docs/validation.md) · [DeskBot 表情工作流技能](https://github.com/404-NOT-FOUND-ERROR/Face_Expression_Parametric_Workbench/tree/main/skills/deskbot-expression-workflow)
+[历史素材与播放规则](docs/history.md) · [运行与接入](docs/integration.md) · [实机验证](docs/validation.md) · [上一代实机记录](docs/procedural-device-trial.md)
 
 ## 关联项目
 

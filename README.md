@@ -1,32 +1,60 @@
-# Real-time ESP Reaction Workspace
+# DeskBot · Real-time ESP Reaction Workspace
 
 **English** · [简体中文](README.zh-CN.md)
 
-A real-time reaction layer for DeskBot’s 360 × 360 circular display on ESP32-S3. The eyes follow touch and settle with a soft rebound. New expressions continue from the current face and background color.
+Pick **Playful**. Crimson Night sends out a bat to scare you, then ducks when it doubles back. Dust Trail nearly fumbles his cigar toss. His moustache saves the day.
 
-![DeskBot browser demo showing touch gaze and interrupted expressions](docs/media/reaction-preview.gif)
+[![Crimson Night and Dust Trail play Happy, Angry, Confused, Playful and Relaxed on two round displays](artifacts/round-face-v2/duet-en.gif)](https://raw.githubusercontent.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace/main/artifacts/round-face-v2/characters.html)
 
-*Browser render using the DeskBot r8 pack. Touch and release, followed by joy → surprise → thinking.*
+**[Download the bilingual offline lab](https://raw.githubusercontent.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace/main/artifacts/round-face-v2/characters.html)** · [See all 27 pairs](artifacts/round-face-v2/character-sheet.png) · [Build and measurements](docs/characters.md)
 
-## How the live renderer reaches the screen
+Save the page as `characters.html`, double-click it and select **EN** at the top right. The browser runs DeskBot’s C++ player locally, drawing both faces in real time at 360 × 360 pixels.
 
-![DeskBot live expression rendering from device events and the motion table through PSRAM, GFX and the circular display](docs/media/rendering-pipeline-en.svg)
+## Who breaks character first?
 
-DeskBot's firmware motion table provides 19 performances and 10 semantic aliases for 29 expression entries. The procedural runtime draws eye shapes, pupils, color and accents into an RGB565 frame in PSRAM. It carries the current pose into a new event, applies gaze during idle and listening, and hands completed frames to GFX for changed-region updates on the ST77916.
+Turn off **Acting notes** and pick an expression. Look for the gesture that gives each character away. Then turn the notes back on and step through the moment frame by frame.
 
-The browser workbench uses an export of that same firmware motion table, identified by source SHA-256. It supports full-speed review, scrubbing, mirroring and quick cuts beside the layered DFM1 reference.
+| Cue | Crimson Night · Vampire | Dust Trail · Cowboy |
+| --- | --- | --- |
+| Angry | He bares the tips of his fangs. Even after they disappear, he holds your gaze. | He squares up and holds perfectly still until one whisker twitches. |
+| Thinking | His eyes dart from side to side. A smirk gives away the plan. | He studies his moustache. Two twitches later, he looks up with an answer. |
+| Shy | He sneaks a glance and ducks when you catch him looking. | A wink knocks his moustache askew. Trying to fix it makes him blush. |
 
-## Try the round-screen demo
+Drag either face during **Idle** or **Listening** to guide both pairs of eyes. Try **Happy → Surprised → Thinking** before the first act ends. Each new reaction picks up from the pose on screen.
 
-Run `python -m http.server 8000` in this repository and open [the preview](http://localhost:8000/demo/). Select **Run comparison** to watch the same r8 expressions on two round screens. Joy switches to surprise mid-performance, then to thinking mid-transition. You can also drag either face to try touch gaze in **Idle** and **Listen**.
+## Watch the corners of the mouth
 
-Open the [procedural comparison](http://localhost:8000/demo/?lang=en&mode=procedural) to compare all 29 DeskBot expression entries with r8. Pick an expression or play the whole set.
+| Crimson Night | Dust Trail |
+| :---: | :---: |
+| ![Crimson Night speaking with small changes in fang exposure](docs/media/vampire-speech.gif) | ![Dust Trail speaking with a slight delay in his moustache](docs/media/cowboy-speech.gif) |
+| The lips pull back just enough to reveal the fangs. | The lips lead and the whiskers follow. |
 
-## Explore the expression history
+**Simulate speech** plays the same silent rhythm on both faces. On the device, the player measures loudness and high-frequency changes in the speaker audio to shape the opening and the corners of the mouth. The lips meet during a pause and return to the underlying expression at the end of the phrase.
 
-The bilingual workbench brings **11 major editions** onto one timeline, from the original EAFs and first artwork to Mosaico Square Pop and DeskBot's live geometry. Compare **two to four editions**, choose from **32 semantic names**, and inspect entry, performance and return. Each edition plays its recorded assets and mappings.
+## Start a character with one prompt
 
-![The DeskBot history workbench comparing the layered and live versions of Joy](docs/media/procedural-comparison-en.png)
+> Make a little owl who tries to look brave. When startled, he shrinks into a ball. As soon as someone looks his way, he sits tall again. One ear tuft is still shaking. Give each emotion its own timing and build a round-screen preview I can step through.
+
+1. Use the [expression design skill](https://github.com/404-NOT-FOUND-ERROR/Face_Expression_Parametric_Workbench/tree/main/skills/deskbot-expression-workflow) to plan the eyes, mouth, props and timing for each reaction.
+2. [Preview and test](docs/characters.md) the **27 acts and 29 expression entries per character** with speech, gaze and interruptions.
+3. Use the [firmware skill](https://github.com/404-NOT-FOUND-ERROR/DeskBot-Hardware/tree/main/.agents/skills/deskbot-firmware-face) to match the target player, check display updates and test voice on the device.
+
+## Faster updates on a small screen
+
+The ESP32-S3 tracks the outlines of each eye and the mouth separately. When a whisker moves, the display needs the area it left and the area it now covers. Across three separate idle recordings, the cowboy went from **15.97 to 22.40 completed updates per second**.
+
+| Cowboy at idle | First build | Faster drawing | Outline-based updates |
+| --- | ---: | ---: | ---: |
+| Completed updates per second | 15.97 | 18.85 | 22.40 |
+| Mean interval | 62.62 ms | 53.06 ms | 44.65 ms |
+
+[See device samples, pixel checks and speech coverage](docs/characters.md#measurements)
+
+## Explore 11 earlier editions
+
+Compare two to four editions from the original EAF animations to layered art and live drawing. Align by time or progress, slow the action down, mirror it or step through frames. The archive covers 32 expression names. Its earlier procedural edition maps 19 acts and 10 aliases to 29 entries.
+
+![Joy rendered by the layered player and the earlier procedural edition](docs/media/procedural-comparison-en.png)
 
 ```sh
 git clone --recurse-submodules https://github.com/404-NOT-FOUND-ERROR/Real-time-ESP-reaction-workspace.git
@@ -34,23 +62,20 @@ cd Real-time-ESP-reaction-workspace
 python scripts/serve.py
 ```
 
-Open [the English workbench](http://127.0.0.1:8769/history/?lang=en). Switch language in the top right. Select a panel, choose an edition in the left rail, then select an emotion. Pause, scrub, step by 40 ms, change speed, and choose device shape or full canvas. Each panel has its own mirror setting.
+Open the [history workbench](http://127.0.0.1:8769/history/?lang=en), [procedural comparison](http://127.0.0.1:8769/demo/?lang=en&mode=procedural) or [r8 gaze demo](http://127.0.0.1:8769/demo/?lang=en). For an existing clone, run `git submodule update --init library` to fetch the historical assets.
 
-![Four-way comparison of micro-motion, Mosaico Square Pop, DeskBot DFM1 and live geometry](docs/media/history-comparison.png)
+<details>
+<summary>Four-way comparison, gaze demo and rendering pipeline</summary>
 
-**Same time** keeps each edition's original speed. **Same progress** aligns its complete duration. **Quick cuts** sends joy → surprise → thinking → idle during playback. Drag the current runtime or procedural face in idle and listening to try gaze.
+![Four editions playing side by side](docs/media/history-comparison.png)
 
-The procedural edition uses the firmware motion table. Its 19 performances and 10 aliases provide 29 selectable entries. Browser checks cover 299 edition and expression combinations. Both preview pages offer English and Chinese. Use current Chrome or Edge for GIF frame decoding. For an existing clone, run `git submodule update --init library` to load the pinned historical library. [Sources and playback details](docs/history.md)
+![Touch gaze and mid-act switches in r8](docs/media/reaction-preview.gif)
 
-The 17 December mainline install passed App readback, startup identity, five screen checks and 12 expression requests. The owner confirmed normal expression interaction and reported occasional speech stutter. All 29 semantic entries and pixel-equivalent partial redraw were checked in the host regression. The device record also includes a frame-by-frame timing example from the 16 December recovery build. [Device checks and timing](docs/procedural-device-trial.md)
+![From device events and poses through PSRAM and GFX to the round display](docs/media/rendering-pipeline-en.svg)
 
-| Input | On-screen response |
-| --- | --- |
-| Touch | The pupils follow the contact in idle and listening. The eyelids lag slightly, and release adds a small rebound. |
-| Dual microphones | During listening, stable sound direction can prompt a glance. Touch takes priority. |
-| Expression event | The procedural player retargets from the current pose and carries recent eye motion into the new sequence. One-shot performances follow their motion-table lifecycle and return to idle when they finish. |
+</details>
 
-[Runtime and integration](docs/integration.md) · [Device validation](docs/validation.md) · [DeskBot expression skill](https://github.com/404-NOT-FOUND-ERROR/Face_Expression_Parametric_Workbench/tree/main/skills/deskbot-expression-workflow)
+[Playback and sources](docs/history.md) · [Runtime and integration](docs/integration.md) · [Device validation](docs/validation.md) · [Earlier device trials](docs/procedural-device-trial.md)
 
 ## Related projects
 
